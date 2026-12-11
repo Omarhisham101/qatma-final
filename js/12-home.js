@@ -1,10 +1,9 @@
-/* قطمة: كل الـ JavaScript في ملف واحد. كل قسم بيشتغل بس لو عناصره موجودة في الصفحة. */
-function $(id) { return document.getElementById(id); }
-function getBag() { return JSON.parse(localStorage.getItem('qatma_bag') || '[]'); }
-function saveBag(bag) { localStorage.setItem('qatma_bag', JSON.stringify(bag)); }
-function bagCount() { var b = getBag(), n = 0; for (var i = 0; i < b.length; i++) { n += b[i].qty; } return n; }
-/* بيانات أصناف صفحة الأوردر */
-var PRODUCTS = [
+function $(id){return document.getElementById(id)}
+function getBag(){return JSON.parse(localStorage.getItem('qatma_bag')||'[]')}
+function saveBag(b){localStorage.setItem('qatma_bag',JSON.stringify(b))}
+function money(v){return v.toLocaleString('en-EG')+' ج.م'}
+var FEE=35,PRODUCTS=[
+
   {id:1, name:'صينية الشيش', cat:'oriental', price:650, tag:'صواني شرقي', desc:'صينية الشيش على الطريقة الشرقية.'}, {id:2, name:'صينية الشواية', cat:'oriental', price:1200, tag:'صواني شرقي', desc:'تشكيلة مشويات مع الإضافات.'}, {id:3, name:'شوربة لسان عصفور', cat:'soups', price:35, tag:'الشوربات', desc:'شوربة لسان عصفور.'}, {id:4, name:'شوربة فراخ بالكريمة', cat:'soups', price:140, tag:'الشوربات', desc:'شوربة فراخ بالكريمة.'}, {id:5, name:'فتة شاورما فراخ', cat:'fattah', price:140, tag:'فتة', desc:'فتة شاورما فراخ.'}, {id:6, name:'فتة شاورما لحم', cat:'fattah', price:165, tag:'فتة', desc:'فتة شاورما لحم.'},
   {id:7, name:'محشي مشكل', cat:'mahshi', price:65, tag:'المحاشي', desc:'سعر يبدأ من 65 جنيه.'}, {id:8, name:'محشي ورق عنب', cat:'mahshi', price:85, tag:'المحاشي', desc:'سعر يبدأ من 85 جنيه.'}, {id:9, name:'ممبار', cat:'mahshi', price:200, tag:'المحاشي', desc:'ممبار.'}, {id:10, name:'مكرونة بشاميل', cat:'pasta', price:170, tag:'المكرونات', desc:'مكرونة بشاميل.'}, {id:11, name:'نيجرسكو', cat:'pasta', price:190, tag:'المكرونات', desc:'نيجرسكو.'}, {id:12, name:'فراخ ألفريدو', cat:'pasta', price:190, tag:'المكرونات', desc:'فراخ ألفريدو.'},
   {id:13, name:'أرز', cat:'appetizers', price:35, tag:'المقبلات', desc:'أرز.'}, {id:14, name:'سمبوسة جبنة', cat:'appetizers', price:75, tag:'المقبلات', desc:'سمبوسة جبنة.'}, {id:15, name:'حواوشي', cat:'appetizers', price:140, tag:'المقبلات', desc:'حواوشي.'}, {id:16, name:'سلطة بلدي', cat:'appetizers', price:35, tag:'المقبلات', desc:'طماطم وخيار وبصل وبقدونس.', img:'https://hffcccbugv-arch.github.io/qatma/images/salad.jpg', pop:true}, {id:17, name:'حمص بالطحينة', cat:'appetizers', price:30, tag:'المقبلات', desc:'حمص طازة بالطحينة وزيت الزيتون.', img:'https://hffcccbugv-arch.github.io/qatma/images/hummus.jpg', pop:true}, {id:18, name:'طاجن بطاطس سادة', cat:'casseroles', price:45, tag:'الطواجن', desc:'طاجن بطاطس سادة.'},
@@ -13,135 +12,14 @@ var PRODUCTS = [
   {id:31, name:'سندوتش كفتة', cat:'sandwiches', price:110, tag:'السندوتشات', desc:'سندوتش كفتة.'}, {id:32, name:'سندوتش بطاطس', cat:'sandwiches', price:45, tag:'السندوتشات', desc:'سندوتش بطاطس.'}, {id:33, name:'عربي دبل فراخ', cat:'arabi', price:200, tag:'عربي', desc:'عربي دبل فراخ.'}, {id:34, name:'كلاسيك تشيكن برجر', cat:'burgers', price:160, tag:'البرجر', desc:'برجر فراخ كلاسيك.'}, {id:35, name:'إكستريم بيف برجر', cat:'burgers', price:230, tag:'البرجر', desc:'برجر لحم إكستريم.'}, {id:36, name:'كريسبي 3 قطع', cat:'crispy', price:195, tag:'الكريسبي', desc:'3 قطع كريسبي مع البطاطس والإضافات.'},
   {id:37, name:'بطاطس فريز', cat:'fries', price:35, tag:'البطاطس', desc:'بطاطس فريز.'}, {id:38, name:'براوني شوكولاتة', cat:'desserts', price:105, tag:'الحلويات', desc:'براوني شوكولاتة طري من جوه.'}, {id:39, name:'تشيز كيك توت', cat:'desserts', price:125, tag:'الحلويات', desc:'تشيز كيك كريمي بصوص التوت.'}, {id:40, name:'آيس كوفي', cat:'icedcoffee', price:75, tag:'الآيس كوفي', desc:'قهوة باردة مع تلج.'}
 ];
-var CATEGORIES = ('oriental|الصواني الشرقية,soups|الشوربات,fattah|الفتة,mahshi|المحاشي,pasta|المكرونات,appetizers|المقبلات والإضافات,casseroles|الطواجن,skillet|الإسكليت,grills|المشويات,shawarma|الشاورما,sandwiches|السندوتشات,arabi|العربي,burgers|البرجر,crispy|الكريسبي,fries|البطاطس,desserts|الحلويات,icedcoffee|الآيس كوفي').split(',').map(function (c) { return c.split('|'); });
-var FEE = 35, activeCategory = 'popular';
-function money(v) { return v.toLocaleString('en-EG') + ' ج.م'; }
-function findProduct(id) { for (var i = 0; i < PRODUCTS.length; i++) { if (PRODUCTS[i].id === id) { return PRODUCTS[i]; } } return null; }
-function quantityOf(id) { var b = getBag(); for (var i = 0; i < b.length; i++) { if (b[i].id === id) { return b[i].qty; } } return 0; }
-function subtotal() { var b = getBag(), t = 0; for (var i = 0; i < b.length; i++) { t += findProduct(b[i].id).price * b[i].qty; } return t; }
-function refresh(bag) { saveBag(bag); renderProducts(); renderBag(); }
-$('headerCartCount').textContent = bagCount();
-/* صفحة الحجز: أقل تاريخ + إرسال الحجز على واتساب */
-function setMinDate() { $('reservationDate').min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
-if ($('reservationForm')) {
-  setMinDate();
-  $('reservationForm').addEventListener('submit', function (event) {
-    event.preventDefault();
-    var data = new FormData(event.target), message = 'حجز طاولة في قطمة\nالاسم: ' + data.get('name') + '\nالموبايل: ' + data.get('phone') + '\nالتاريخ: ' + data.get('date') + '\nالوقت: ' + data.get('time') + '\nعدد الأفراد: ' + data.get('guests');
-    window.open('https://wa.me/201000000000?text=' + encodeURIComponent(message), '_blank');
-    $('reservationFeedback').textContent = 'شكرًا يا ' + data.get('name') + '! حجزك جاهز تبعته على واتساب.';
-    event.target.reset();
-    setMinDate();
-  });
-}
-/* صفحة الشكاوى: فورم الشكوى + التقييم بالنجوم */
-if ($('complaintForm')) {
-  var rating = 0, stars = document.querySelectorAll('[data-rating]');
-  for (var s = 0; s < stars.length; s++) {
-    stars[s].addEventListener('click', function () {
-      rating = Number(this.dataset.rating);
-      for (var j = 0; j < stars.length; j++) { stars[j].classList.toggle('selected', Number(stars[j].dataset.rating) <= rating); }
-      $('ratingHint').textContent = 'اخترت ' + rating + ' من ٥ نجوم.';
-      $('ratingFeedback').textContent = '';
-    });
-  }
-  $('submitRating').addEventListener('click', function () { $('ratingFeedback').textContent = rating === 0 ? 'اختار عدد النجوم الأول.' : 'شكرًا على تقييمك!'; });
-  $('complaintForm').addEventListener('submit', function (event) {
-    event.preventDefault();
-    $('complaintFeedback').textContent = 'وصلتنا رسالتك، شكرًا إنك قلت لنا. (الفورم تجريبي ومش بيتبعت لسيرفر)';
-    event.target.reset();
-  });
-}
-/* صفحة المنيو: الكتاب صفحتين صفحتين */
-var menuPages = [], pageIndex = 0;
-for (var p = 1; p <= 8; p++) { menuPages.push('https://hffcccbugv-arch.github.io/qatma/menu-pages/menu-' + p + '.jpg'); }
-function showPages() {
-  $('pageRight').src = menuPages[pageIndex];
-  $('pageLeft').src = menuPages[pageIndex + 1];
-  $('pageNumber').textContent = 'صفحة ' + (pageIndex + 1) + ' - ' + (pageIndex + 2) + ' من ' + menuPages.length;
-}
-function nextPage() { if (pageIndex + 2 < menuPages.length) { pageIndex += 2; showPages(); } }
-function prevPage() { if (pageIndex - 2 >= 0) { pageIndex -= 2; showPages(); } }
-if ($('pageRight')) { showPages(); }
-/* صفحة الأوردر: كروت الأصناف والتصنيفات */
-function productCard(p) {
-  var photo = p.img ? '<div class="product-photo" style="background-image:url(' + p.img + ')"><span class="product-label">' + p.tag + '</span></div>' : '<div class="product-text-banner"><span class="product-label">' + p.tag + '</span><span>ق</span></div>';
-  return '<article class="delivery-card">' + photo + '<div class="product-details"><div class="product-title-line"><h3>' + p.name + '</h3><span class="product-price">' + money(p.price) + '</span></div><p>' + p.desc + '</p><div class="product-actions"><div class="quantity-stepper"><button type="button" onclick="changeQty(' + p.id + ', -1)">−</button><span>' + quantityOf(p.id) + '</span><button type="button" onclick="changeQty(' + p.id + ', 1)">+</button></div><button class="add-cart-btn" type="button" onclick="addItem(' + p.id + ')">أضف إلى السلة +</button></div></div></article>';
-}
-function renderTabs() {
-  var list = [['popular', 'الأكثر طلبًا'], ['all', 'كل الأصناف']].concat(CATEGORIES), html = '';
-  for (var i = 0; i < list.length; i++) { html += '<button type="button" class="' + (activeCategory === list[i][0] ? 'active' : '') + '" onclick="setCategory(\'' + list[i][0] + '\')">' + list[i][1] + '</button>'; }
-  $('categoryTabs').innerHTML = html;
-}
-function renderProducts() {
-  var html = '';
-  for (var i = 0; i < PRODUCTS.length; i++) {
-    var p = PRODUCTS[i];
-    if ((activeCategory === 'popular' && p.pop) || activeCategory === 'all' || p.cat === activeCategory) { html += productCard(p); }
-  }
-  $('deliveryGrid').innerHTML = html;
-  renderTabs();
-}
-function setCategory(c) { activeCategory = c; renderProducts(); }
-function changeQty(id, delta) {
-  var bag = getBag(), found = false;
-  for (var i = 0; i < bag.length; i++) {
-    if (bag[i].id === id) {
-      bag[i].qty += delta;
-      found = true;
-      if (bag[i].qty <= 0) { bag.splice(i, 1); }
-      break;
-    }
-  }
-  if (!found && delta > 0) { bag.push({ id: id, qty: 1 }); }
-  refresh(bag);
-}
-function addItem(id) { changeQty(id, 1); showToast('اتضاف للسلة.'); }
-/* رسم السلة والدرج */
-function renderBag() {
-  var bag = getBag(), count = bagCount(), sub = subtotal(), fee = count ? FEE : 0, html = '';
-  $('headerCartCount').textContent = count;
-  $('drawerCount').textContent = count + ' صنف';
-  $('subtotal').textContent = money(sub);
-  $('deliveryFee').textContent = money(fee);
-  $('grandTotal').textContent = money(sub + fee);
-  $('checkoutSubtotal').textContent = money(sub);
-  $('checkoutDelivery').textContent = money(fee);
-  $('checkoutGrandTotal').textContent = money(sub + fee);
-  if (!bag.length) { $('cartItems').innerHTML = '<div class="empty-bag"><span>♡</span><b>السلة فاضية.</b><small>ضيف حاجة حلوة من المنيو.</small></div>'; return; }
-  for (var i = 0; i < bag.length; i++) {
-    var p = findProduct(bag[i].id);
-    html += '<div class="cart-line"><div><h4>' + p.name + '</h4><small>' + money(p.price) + ' للواحد · ' + money(p.price * bag[i].qty) + '</small></div><div class="cart-line-right"><div class="quantity-stepper"><button type="button" onclick="changeQty(' + p.id + ', -1)">−</button><span>' + bag[i].qty + '</span><button type="button" onclick="changeQty(' + p.id + ', 1)">+</button></div></div></div>';
-  }
-  $('cartItems').innerHTML = html;
-}
-function openCart() { $('cartDrawer').classList.add('open'); $('drawerShade').classList.add('show'); }
-function closeCart() { $('cartDrawer').classList.remove('open'); $('drawerShade').classList.remove('show'); }
-function showToast(m) { $('toast').textContent = m; $('toast').classList.add('show'); setTimeout(function () { $('toast').classList.remove('show'); }, 2100); }
-/* أزرار السلة وفورم الدفع */
-if ($('deliveryGrid')) {
-  $('openCart').addEventListener('click', openCart);
-  $('closeCart').addEventListener('click', closeCart);
-  $('drawerShade').addEventListener('click', closeCart);
-  $('closeCheckout').addEventListener('click', function () { $('checkoutShade').classList.remove('show'); });
-  $('goCheckout').addEventListener('click', function () {
-    if (bagCount() === 0) { showToast('السلة فاضية، اختار طبق الأول.'); return; }
-    closeCart();
-    $('checkoutShade').classList.add('show');
-  });
-  $('checkoutForm').addEventListener('submit', function (event) {
-    event.preventDefault();
-    var data = new FormData(event.target), bag = getBag(), message = 'أوردر جديد من موقع قطمة\n----------------\n';
-    for (var i = 0; i < bag.length; i++) { var p = findProduct(bag[i].id); message += '• ' + p.name + ' × ' + bag[i].qty + ' = ' + money(p.price * bag[i].qty) + '\n'; }
-    message += '----------------\nالمجموع: ' + money(subtotal()) + '\nالتوصيل: ' + money(FEE) + '\nالإجمالي: ' + money(subtotal() + FEE) + '\nالاسم: ' + data.get('name') + '\nالموبايل: ' + data.get('phone') + '\nالعنوان: ' + data.get('address') + '\n';
-    if (data.get('notes')) { message += 'ملاحظات: ' + data.get('notes') + '\n'; }
-    window.open('https://wa.me/201000000000?text=' + encodeURIComponent(message), '_blank');
-    $('checkoutFeedback').innerHTML = '<b>شكرًا يا ' + data.get('name') + '!</b><br>طلبك جاهز تبعته على واتساب.';
-    saveBag([]);
-    renderProducts();
-    renderBag();
-    event.target.reset();
-  });
-  renderProducts();
-  renderBag();
-}
+function findProduct(id){return PRODUCTS.find(function(p){return p.id===id})}
+function quantityOf(id){var p=getBag().find(function(x){return x.id===id});return p?p.qty:0}
+function subtotal(){return getBag().reduce(function(t,x){return t+findProduct(x.id).price*x.qty},0)}
+function renderProducts(){var g=$('deliveryGrid');if(g)g.innerHTML=PRODUCTS.map(function(p){return '<article class="delivery-card">'+(p.img?'<div class="product-photo" style="background-image:url('+p.img+')"><span class="product-label">'+p.tag+'</span></div>':'<div class="product-text-banner"><span class="product-label">'+p.tag+'</span><span>ق</span></div>')+'<div class="product-details"><div class="product-title-line"><h3>'+p.name+'</h3><span class="product-price">'+money(p.price)+'</span></div><p>'+p.desc+'</p><div class="product-actions"><div class="quantity-stepper"><button type="button" onclick="changeQty('+p.id+',-1)">−</button><span>'+quantityOf(p.id)+'</span><button type="button" onclick="changeQty('+p.id+',1)">+</button></div><button class="add-cart-btn" type="button" onclick="addItem('+p.id+')">أضف للسلة +</button></div></div></article>'}).join('');var c=$('headerCartCount');if(c)c.textContent=getBag().reduce(function(n,x){return n+x.qty},0)}
+function changeQty(id,d){var b=getBag(),p=b.find(function(x){return x.id===id});if(p){p.qty+=d;if(p.qty<1)b=b.filter(function(x){return x.id!==id})}else if(d>0)b.push({id:id,qty:1});saveBag(b);renderProducts()}
+function addItem(id){changeQty(id,1)}
+renderProducts();
+function setMinDate(){$('reservationDate').min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)}
+if($('reservationForm')){setMinDate();$('reservationForm').addEventListener('submit',function(e){e.preventDefault();var d=new FormData(e.target),m='حجز طاولة في قطمة\nالاسم: '+d.get('name')+'\nالموبايل: '+d.get('phone')+'\nالتاريخ: '+d.get('date')+'\nالوقت: '+d.get('time')+'\nعدد الأفراد: '+d.get('guests');window.open('https://wa.me/201000000000?text='+encodeURIComponent(m),'_blank');$('reservationFeedback').textContent='شكرًا يا '+d.get('name')+'! حجزك جاهز تبعته على واتساب.';e.target.reset();setMinDate()})}
+if($('complaintForm'))$('complaintForm').addEventListener('submit',function(e){e.preventDefault();$('complaintFeedback').textContent='وصلتنا رسالتك، شكرًا إنك قلت لنا. (الفورم تجريبي ومش بيتبعت لسيرفر)';e.target.reset()});
+if($('checkoutForm'))$('checkoutForm').addEventListener('submit',function(e){e.preventDefault();var d=new FormData(e.target),b=getBag(),m='أوردر جديد من موقع قطمة\n';b.forEach(function(x){var p=findProduct(x.id);m+='• '+p.name+' × '+x.qty+' = '+money(p.price*x.qty)+'\n'});m+='المجموع: '+money(subtotal())+'\nالتوصيل: '+money(b.length?FEE:0)+'\nالإجمالي: '+money(subtotal()+(b.length?FEE:0))+'\nالاسم: '+d.get('name')+'\nالموبايل: '+d.get('phone')+'\nالعنوان: '+d.get('address')+'\n';if(d.get('notes'))m+='ملاحظات: '+d.get('notes');window.open('https://wa.me/201000000000?text='+encodeURIComponent(m),'_blank');$('checkoutFeedback').textContent='طلبك جاهز تبعته على واتساب.';saveBag([]);renderProducts();e.target.reset()});
